@@ -622,3 +622,11 @@ input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 0;
 .embed-note { display: none; font-size: .84rem; color: var(--muted); margin: 8px 0 0; }
 .embed [data-act="print"], .embed [data-act="export"] { display: none; }
 .embed .embed-note { display: block; }
+
+/* اختيار لغة الشرح */
+.lang-seg button { display: flex; flex-direction: column; align-items: flex-start; direction: rtl; min-width: 140px; }
+.lang-seg small { font-size: .74rem; color: var(--muted); }
+.lang-switch { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 12px; background: var(--surface-2); font-size: .85rem; }
+.lang-switch span { padding: 0 6px; color: var(--muted); }
+.lang-switch button { font: inherit; font-weight: 600; padding: 5px 12px; border-radius: 9px; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
+.lang-switch button[aria-pressed="true"] { background: var(--primary); color: var(--primary-ink); }

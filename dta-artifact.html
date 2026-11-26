@@ -313,6 +313,8 @@
           <label class="field"><span>اسم الطالب (بالإنجليزي)</span><input id="fName" type="text" value="Sara" maxlength="20" autocomplete="off"></label>
           <div class="field"><span>المرحلة</span><div class="seg" id="fStage"></div></div>
           <label class="field"><span>الصف</span><select id="fGrade"></select></label>
+          <div class="field"><span>لغة الشرح</span><div class="seg lang-seg" id="fLang"></div></div>
+          <div class="field"><span>صيغة المخاطبة بالعربي</span><div class="seg" id="fGender"></div></div>
           <p class="stage-note" id="stageNote"></p>
         </fieldset>
         <fieldset class="card">
@@ -342,6 +344,9 @@
           <b id="sbName"></b><span id="sbMeta"></span>
         </div>
         <div class="sb-right">
+          <div class="lang-switch" id="explainLang" role="group" aria-label="لغة الشرح">
+            <span>الشرح:</span><button type="button" data-l="ar">عربي</button><button type="button" data-l="en">English</button>
+          </div>
           <span class="timer" id="timer" title="مدة الجلسة / الحد المقترح للمرحلة">00:00</span>
           <button class="icon-btn" id="speakerBtn" aria-label="الصوت"><svg><use href="#i-speaker"/></svg></button>
           <button class="icon-btn" id="screenBtn" aria-label="وضع تقليل الشاشة" title="وضع تقليل الشاشة: إخفاء النص"><svg><use href="#i-eye"/></svg></button>
@@ -363,7 +368,7 @@
                 <button class="icon-btn mute" id="muteBtn" aria-label="كتم الميكروفون" title="كتم الميكروفون"><svg><use href="#i-mic-off"/></svg></button>
               </div>
             </div>
-            <p class="mic-help" id="micHelp">اضغط على الميكروفون وتكلّم بالإنجليزي، أو اكتب تحت.</p>
+            <p class="mic-help" id="micHelp">اضغط على الميكروفون واحكي، أو اكتب تحت.</p>
           </div>
           <div class="chips" id="chips"></div>
           <div class="quick" id="quick">
@@ -371,9 +376,10 @@
             <button data-q="I don't understand">I don't understand</button>
             <button data-q="Just tell me the answer">Just tell me the answer</button>
             <button data-q="ما فهمت">ما فهمت</button>
+            <button data-q="اعطيني الجواب">اعطيني الجواب</button>
           </div>
           <form class="text-input" id="textForm">
-            <input id="textIn" type="text" placeholder="اكتب إجابتك بالإنجليزي… مثال: 3/4" autocomplete="off" dir="auto">
+            <input id="textIn" type="text" placeholder="اكتب جوابك… مثال: 3/4" autocomplete="off" dir="auto">
             <button class="icon-btn send" aria-label="إرسال"><svg><use href="#i-send"/></svg></button>
           </form>
           <div class="transcript" id="transcript" aria-live="polite"></div>
@@ -387,9 +393,9 @@
             <div class="decision" id="decision"></div>
             <div class="meters">
               <div class="meter">
-                <div class="meter-h"><span>الدعم العربي</span><b id="langLbl">لا شيء</b></div>
+                <div class="meter-h"><span id="langTitle">الدعم العربي</span><b id="langLbl">لا شيء</b></div>
                 <div class="bar"><i id="langBar"></i></div>
-                <small>يرتفع عند التعثر، ويتراجع مع كل إجابة صحيحة بالإنجليزية</small>
+                <small id="langNote">يرتفع عند التعثر، ويتراجع مع كل إجابة صحيحة بالإنجليزية</small>
               </div>
               <div class="meter">
                 <div class="meter-h"><span>سُلّم التلميحات</span><b id="hintLbl">—</b></div>

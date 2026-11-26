@@ -159,7 +159,7 @@ const Home = {
    المعلم الأونلاين — الإعداد
    ========================================================== */
 const TOGGLES = [
-  { id: 'bilingual', label: 'الشرح ثنائي اللغة', sub: 'إنجليزي أولًا، عربي عند التعثر', on: true },
+  { id: 'bilingual', label: 'دعم عربي عند التعثر', sub: 'لما يكون الشرح بالإنجليزي', on: true },
   { id: 'lowScreen', label: 'تقليل الشاشة', sub: 'توجيه للكتاب والورق', on: true },
   { id: 'schedule', label: 'الجدول والتنبيهات', sub: 'تذكير قبل الاختبارات', on: true },
   { id: 'print', label: 'أوراق تدريب للطباعة', sub: 'مبنية على الفجوات', on: true },
@@ -168,7 +168,7 @@ const TOGGLES = [
 ];
 
 const Setup = {
-  cfg: Store.get('dta.cfg', { name: 'Sara', stage: 'g36', grade: 'Grade 5', subjects: ['English', 'Math', 'Science'], features: Object.fromEntries(TOGGLES.map(t => [t.id, t.on])) }),
+  cfg: Object.assign({ lang: 'ar', gender: 'f' }, Store.get('dta.cfg', { name: 'Sara', stage: 'g36', grade: 'Grade 5', subjects: ['English', 'Math', 'Science'], features: Object.fromEntries(TOGGLES.map(t => [t.id, t.on])) })),
   preset(stageId) {
     const s = STAGES.find(x => x.id === stageId);
     this.cfg.stage = stageId; this.cfg.grade = s.grades[Math.min(2, s.grades.length - 1)];
@@ -181,6 +181,10 @@ const Setup = {
     const st = STAGES.find(s => s.id === c.stage);
     if (!st.grades.includes(c.grade)) c.grade = st.grades[Math.min(2, st.grades.length - 1)];
     $('#fGrade').innerHTML = st.grades.map(g => `<option ${g === c.grade ? 'selected' : ''}>${g}</option>`).join('');
+    $('#fLang').innerHTML = [['ar', 'عربي', 'شرح بالعامية الأردنية'], ['en', 'English', 'إنجليزي بسيط + عربي عند التعثر']]
+      .map(([v, l, d]) => `<button type="button" data-v="${v}" aria-pressed="${c.lang === v}"><b>${l}</b><small>${d}</small></button>`).join('');
+    $('#fGender').innerHTML = [['f', 'بنت (جرّبي، شاطرة)'], ['m', 'ولد (جرّب، شاطر)']]
+      .map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${c.gender === v}">${l}</button>`).join('');
     $('#stageNote').innerHTML = `<b>${st.role}</b> · ${st.interaction}. مدة الجلسة: ${st.sessionMin} دقيقة.${st.pilot ? '' : ' <span class="muted">(مرحلة توسّع لاحقة — متاح هنا للعرض)</span>'}`;
     $('#fSubjects').innerHTML = SUBJECTS.map(s => `<button type="button" data-id="${s.id}" aria-pressed="${c.subjects.includes(s.id)}">${s.id}<small>${s.ar}</small></button>`).join('')
       + `<button type="button" disabled title="مرحلة التوسّع">المناهج العربية<small>قريبًا</small></button>`;
@@ -192,6 +196,8 @@ const Setup = {
   bind() {
     $('#fStage').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; this.cfg.stage = b.dataset.id; this.render(); });
     $('#fGrade').onchange = e => this.cfg.grade = e.target.value;
+    $('#fLang').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; this.cfg.lang = b.dataset.v; this.render(); });
+    $('#fGender').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; this.cfg.gender = b.dataset.v; this.render(); });
     $('#fSubjects').addEventListener('click', e => {
       const b = e.target.closest('button:not([disabled])'); if (!b) return;
       const s = this.cfg.subjects, id = b.dataset.id;
@@ -227,6 +233,7 @@ const Session = {
     $('#quick').hidden = false;
     this.breakShown = false;
     this.engine = new Engine(cfg, this.ui);
+    this.syncLang();
     this.limit = st.sessionMin * 60;
     clearInterval(this.timerId);
     this.timerId = setInterval(() => this.tick(), 1000);
@@ -235,6 +242,15 @@ const Session = {
     this.showTab(cfg.features.reports === false ? 'privacy' : 'report');
     window.scrollTo({ top: 0, behavior: 'smooth' });
     this.engine.greet();
+  },
+
+  syncLang() {
+    const l = this.engine.lang;
+    $$('#explainLang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l));
+    this.micLang = l === 'ar' ? 'ar-JO' : 'en-US';
+    $('#micLang').textContent = l === 'ar' ? 'ع' : 'EN';
+    $('#micHelp').dir = l === 'ar' ? 'rtl' : 'ltr';
+    $('#micHelp').textContent = l === 'ar' ? 'اضغط على الميكروفون واحكي، أو اكتب جوابك تحت.' : 'Press the mic and speak in English, or type below.';
   },
 
   tick() {
@@ -338,9 +354,18 @@ const Session = {
   },
   renderLang() {
     const e = this.engine; if (!e) return;
+    if (e.lang === 'ar') {
+      $('#langTitle').textContent = 'لغة الشرح';
+      $('#langLbl').textContent = 'عربي (اختيار الطالب)';
+      $('#langBar').style.width = '100%';
+      $('#langNote').textContent = 'الشرح بالعامية الأردنية، والمصطلحات الإنجليزية بتضل موجودة';
+      return;
+    }
     const lv = e.support;
+    $('#langTitle').textContent = 'الدعم العربي';
     $('#langBar').style.width = (lv / 3 * 100) + '%';
     $('#langLbl').textContent = ['لا شيء — English فقط', 'منخفض', 'متوسط', 'مرتفع — شرح عربي'][lv];
+    $('#langNote').textContent = 'يرتفع عند التعثر، ويتراجع مع كل إجابة صحيحة بالإنجليزية';
   },
 
   /* ---------------- التبويبات ---------------- */
@@ -494,6 +519,13 @@ const Session = {
       toast(on ? 'وضع تقليل الشاشة: الصوت فقط — كما في الروبوت' : 'تم إظهار النص');
     };
     $('#endBtn').onclick = () => this.end();
+    $('#explainLang').addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b || !this.engine) return;
+      Voice.stop();
+      this.engine.setLang(b.dataset.l);
+      Setup.cfg.lang = b.dataset.l; Store.set('dta.cfg', Setup.cfg);
+      this.syncLang();
+    });
     $('#textForm').addEventListener('submit', e => {
       e.preventDefault();
       const v = $('#textIn').value.trim(); if (!v || !this.engine) return;
