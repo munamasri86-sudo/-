@@ -617,3 +617,8 @@ input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 0;
   body.printing { background: #fff; }
   body.printing .ws-paper { box-shadow: none; border: 0; }
 }
+
+/* عرض مضمّن (Artifact): بدون طباعة أو تنزيل */
+.embed-note { display: none; font-size: .84rem; color: var(--muted); margin: 8px 0 0; }
+.embed [data-act="print"], .embed [data-act="export"] { display: none; }
+.embed .embed-note { display: block; }

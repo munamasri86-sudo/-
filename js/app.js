@@ -4,6 +4,8 @@
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const EMBED = window.self !== window.top;
+if (EMBED) document.documentElement.classList.add('embed');
 const ico = id => `<svg><use href="#i-${id}"/></svg>`;
 
 function toast(msg) {
@@ -31,7 +33,7 @@ function toast(msg) {
 
 /* ---------------- التوجيه ---------------- */
 function route() {
-  const r = (location.hash.match(/^#\/(\w+)/) || [])[1] || 'home';
+  const r = location.hash.replace(/^#\/?/, '') || 'home';
   const view = ['home', 'online', 'robot'].includes(r) ? r : 'home';
   $$('.view').forEach(v => v.hidden = v.dataset.view !== view);
   $$('#nav a[data-route]').forEach(a => a.classList.toggle('active', a.dataset.route === view));
@@ -49,7 +51,7 @@ $$('[data-goto]').forEach(a => a.addEventListener('click', e => {
   e.preventDefault();
   const id = a.dataset.goto;
   route._goto = id;
-  if (location.hash !== '#/' && location.hash !== '') location.hash = '#/';
+  if (!['', '#home', '#/'].includes(location.hash)) location.hash = '#home';
   else route();
   document.body.classList.remove('menu-open');
 }));
@@ -136,7 +138,7 @@ const Home = {
           <div><small>ضوابط خاصة</small><p>${s.controls}</p></div>
         </div>
         <div class="jp-foot"><span>مدة الجلسة المقترحة: ${s.sessionMin} دقيقة</span>
-        <a class="btn btn-sm btn-primary" href="#/online" data-stage="${s.id}">جرّب هذه المرحلة أونلاين</a></div>`;
+        <a class="btn btn-sm btn-primary" href="#online" data-stage="${s.id}">جرّب هذه المرحلة أونلاين</a></div>`;
       $('#journeyPanel a[data-stage]').onclick = () => Setup.preset(s.id);
     };
     jt.addEventListener('click', e => { const b = e.target.closest('button'); if (b) showStage(+b.dataset.i); });
@@ -268,7 +270,7 @@ const Session = {
       else toast('ما سمعت شي — جرّب مرة ثانية');
     } catch (err) {
       this.setRec('idle');
-      toast(err.message === 'not-allowed' ? 'لم يُسمح باستخدام الميكروفون من المتصفح' : 'تعذّر الاستماع — جرّب مرة ثانية أو اكتب');
+      toast(EMBED ? 'الميكروفون غير متاح بهذا العرض — اكتب إجابتك أو استخدم الردود السريعة' : err.message === 'not-allowed' ? 'لم يُسمح باستخدام الميكروفون من المتصفح' : 'تعذّر الاستماع — جرّب مرة ثانية أو اكتب');
     }
   },
 
@@ -404,7 +406,7 @@ const Session = {
         <div class="ws-side">
           <h3>ورقة تدريب ${targeted ? 'مستهدفة للفجوات' : 'عامة'}</h3>
           <p class="muted">${targeted ? 'مولّدة من الأهداف «قيد التعلم» و«تحتاج مراجعة» في ملف الطالب.' : 'لا توجد فجوات مسجلة بعد — هذه ورقة عامة للمرحلة.'} في الروبوت تُرسل لاسلكيًا لطابعة متوافقة.</p>
-          <button class="btn btn-primary" data-act="print">${ico('print')} طباعة الورقة</button>
+          <button class="btn btn-primary" data-act="print">${ico('print')} طباعة الورقة</button><p class="embed-note">الطباعة متاحة في النسخة الكاملة من الموقع.</p>
           <h4>إغلاق الحلقة: سجّل نتيجة الورقة</h4>
           ${ids.map(id => `<label class="ws-res"><code>${id}</code><select data-obj="${id}"><option value="">—</option><option value="1">صحيح</option><option value="0.5">جزئي</option><option value="0">بحاجة دعم</option></select></label>`).join('')}
           <button class="btn btn-ghost btn-sm" data-act="ws-save">تحديث الملف بالنتائج</button>
@@ -520,7 +522,7 @@ const Session = {
         setTimeout(() => URL.revokeObjectURL(a.href), 1000);
       }
       if (act === 'delete') {
-        if (!confirm('سيتم حذف ملف التعلّم بالكامل من هذا الجهاز. متأكد؟')) return;
+        if (!t.dataset.armed) { t.dataset.armed = '1'; t.lastChild.textContent = ' اضغط مرة ثانية لتأكيد الحذف'; return; }
         Store.del(PROFILE_KEY); toast('تم حذف الملف وسحب الموافقة'); this.end();
       }
       if (act === 'start-hw') { this.engine.input('@lesson:' + t.dataset.lesson); window.scrollTo({ top: 0, behavior: 'smooth' }); }
@@ -664,7 +666,7 @@ const Robot = {
         <p>${$('#orderSummary').innerHTML}</p>
         <p class="muted">سنتواصل معك عند جاهزية النموذج الأولي. بانتظار الروبوت، المعلم الرقمي الأونلاين متاح لك الآن بنفس المواصفات — وملفك بينتقل للجهاز.</p>
         <div class="done-stats"><div><b>${list.length}</b><span>طلبات مسجلة (هذا الجهاز)</span></div><div><b>${total}</b><span>أجهزة مطلوبة</span></div></div>
-        <div class="cta-row"><a class="btn btn-primary" href="#/online">${ico('mic')} ابدأ مع المعلم الأونلاين</a><button class="btn btn-ghost" id="againBtn" type="button">طلب آخر</button></div>`;
+        <div class="cta-row"><a class="btn btn-primary" href="#online">${ico('mic')} ابدأ مع المعلم الأونلاين</a><button class="btn btn-ghost" id="againBtn" type="button">طلب آخر</button></div>`;
       $('#againBtn').onclick = () => { $('#orderDone').hidden = true; $('#orderForm').hidden = false; $('#orderForm').reset(); this.summary(); };
     });
   }

@@ -1,0 +1,520 @@
+<title>مساعد المعلم الرقمي DTA</title>
+<script>document.documentElement.lang="ar";document.documentElement.dir="rtl";</script>
+<meta name="description" content="مساعد المعلم الرقمي (Digital Teacher Assistant): منظومة تعليمية صوتية تفاعلية — المرحلة الأولى معلم رقمي أونلاين، والمرحلة الثانية روبوت مكتبي بنفس المحرك.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+
+
+<!-- أيقونات -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+    <symbol id="i-mic-off" viewBox="0 0 24 24"><path d="M3 3l18 18M9 9v2a3 3 0 0 0 5 2.2M15 9.3V6a3 3 0 0 0-5.7-1.3M5 11a7 7 0 0 0 11.5 5.3M19 11a7 7 0 0 1-.6 2.8M12 18v3"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7"/></symbol>
+    <symbol id="i-lang" viewBox="0 0 24 24"><path d="M3 5h9M7.5 3v2M5 5c.5 3 3 6 6 7M10 5c-.5 3-3 6-6 7"/><path d="M13 21l4-10 4 10M14.5 17.5h5"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/></symbol>
+    <symbol id="i-ladder" viewBox="0 0 24 24"><path d="M7 3v18M17 3v18M7 7h10M7 12h10M7 17h10"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3"/><rect x="7" y="14" width="10" height="7"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14a5 5 0 0 1 4.5 5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></symbol>
+    <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
+    <symbol id="i-speaker-off" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 5M22 9l-5 5"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M20 4L3 11l7 2 2 7z"/><path d="M10 13l10-9"/></symbol>
+    <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M5 15c-1.5 1.5-2 5-2 5s3.5-.5 5-2M9 15l-3-3c1-4 5-9 13-9 0 8-5 12-9 13z"/><circle cx="15" cy="9" r="1.8"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r="1"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13"/></symbol>
+  </defs>
+</svg>
+
+<header class="topbar">
+  <a class="brand" href="#home" aria-label="الصفحة الرئيسية">
+    <span class="brand-mark" id="brandMark"></span>
+    <span class="brand-text"><b>مساعد المعلم الرقمي</b><small>Digital Teacher Assistant</small></span>
+  </a>
+  <nav class="nav" id="nav">
+    <a href="#home" data-goto="idea">الفكرة</a>
+    <a href="#home" data-goto="choose">اختر مساعدك</a>
+    <a href="#online" data-route="online">المعلم الأونلاين</a>
+    <a href="#robot" data-route="robot">الروبوت</a>
+    <a href="#home" data-goto="journey">رحلة KG–12</a>
+    <a href="#home" data-goto="funders">للمموّلين</a>
+  </nav>
+  <div class="top-actions">
+    <button class="icon-btn" id="themeBtn" aria-label="تبديل الوضع الليلي"><svg><use href="#i-moon"/></svg></button>
+    <button class="icon-btn menu-btn" id="menuBtn" aria-label="القائمة"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<main id="app">
+
+<!-- ======================= الصفحة الرئيسية ======================= -->
+<section class="view" data-view="home">
+
+  <div class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow">مشروع ابتكاري في التكنولوجيا التعليمية · نسخة عرض للمموّلين</span>
+        <h1>مساعد المعلم الرقمي<br><span class="en">Digital Teacher Assistant</span></h1>
+        <p class="lead">مساعد تعليمي صوتي يرافق الطالب من <b>KG</b> إلى <b>Grade 12</b>: يشرح، يسأل، يلمّح بدل ما يعطي الجواب، ويحفظ ملف إتقان ينتقل مع الطالب من صف لصف — <b>بدون ما يحل محل المعلم</b>.</p>
+        <div class="phase-pills">
+          <span class="pill pill-live"><i></i> المرحلة 1: المعلم الرقمي أونلاين — جاهز للتجربة</span>
+          <span class="pill">المرحلة 2: الروبوت المكتبي — طلب مسبق</span>
+        </div>
+        <div class="cta-row">
+          <a class="btn btn-primary btn-lg" href="#online"><svg><use href="#i-mic"/></svg> جرّب المعلم الرقمي الآن</a>
+          <a class="btn btn-ghost btn-lg" href="#robot"><svg><use href="#i-box"/></svg> صمّم واطلب الروبوت</a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-robot" id="heroRobot" data-face="idle"></div>
+        <div class="float-card fc1"><svg><use href="#i-lang"/></svg><span>English أولًا، وشرح عربي عند التعثر</span></div>
+        <div class="float-card fc2"><svg><use href="#i-ladder"/></svg><span>تلميحات متدرجة — لا إجابات جاهزة</span></div>
+        <div class="float-card fc3"><svg><use href="#i-chart"/></svg><span>ملف إتقان متصل KG→12</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- المشكلة -->
+  <section class="band" id="idea">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="kicker">المشكلة</span>
+        <h2>الطالب مشتت، والدعم الفردي مكلف، والسجل التعليمي ينقطع كل سنة</h2>
+        <p>المشكلة مش نقص بالمحتوى — المشكلة غياب منظومة منزلية واحدة بتجمع الحوار الصوتي بالمنهاج والتدريب الورقي وسجل الإتقان المتصل، مع ضوابط خصوصية واضحة ودور محوري للمعلم والأهل.</p>
+      </div>
+      <div class="problem-grid" id="problemGrid"></div>
+    </div>
+  </section>
+
+  <!-- محرك واحد جسمان -->
+  <section class="band band-alt">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="kicker">الحل</span>
+        <h2>محرك تعليمي واحد… بجسمين</h2>
+        <p>نبني أولًا <b>المعلم الرقمي الأونلاين</b> لأنه أسرع وأقل كلفة ويثبت القيمة التعليمية. بعدها يصير <b>الروبوت المكتبي</b> "جسم" جديد لنفس المحرك ونفس ملف الطالب — كل ميزة بالروبوت موجودة أصلًا بالأونلاين.</p>
+      </div>
+      <div class="engine-diagram">
+        <a class="ed-node ed-online" href="#online">
+          <span class="ed-tag tag-live">المرحلة 1 · الآن</span>
+          <div class="ed-face" id="edFace"></div>
+          <h3>المعلم الرقمي الأونلاين</h3>
+          <p>وجه رقمي، صوت من المتصفح، تقارير وطباعة</p>
+        </a>
+        <div class="ed-core">
+          <div class="ed-ring"></div>
+          <svg class="ed-ico"><use href="#i-cpu"/></svg>
+          <h3>المحرك التعليمي</h3>
+          <ul>
+            <li>ربط السؤال بهدف تعلّم مرخص</li>
+            <li>سُلّم تلميحات مشروط بالمحاولة</li>
+            <li>سياسة تراجع الدعم اللغوي</li>
+            <li>ملف إتقان متصل KG→12</li>
+          </ul>
+        </div>
+        <a class="ed-node ed-robot" href="#robot">
+          <span class="ed-tag">المرحلة 2 · طلب مسبق</span>
+          <div class="ed-face" id="edRobot"></div>
+          <h3>الروبوت المكتبي</h3>
+          <p>صوت أولًا، كتم فعلي، كاميرا وطابعة اختيارية</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- اختر مساعدك -->
+  <section class="band" id="choose">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="kicker">اختر مساعدك</span>
+        <h2>كيف بدك تبدأ؟</h2>
+        <p>نفس المواصفات بتختارها مرة وحدة — وبتنطبق على الأونلاين اليوم، وعلى الروبوت لما يوصلك.</p>
+      </div>
+      <div class="choose-grid">
+        <article class="choose-card live">
+          <div class="cc-top"><span class="tag tag-live">متاح الآن</span><svg class="cc-ico"><use href="#i-globe"/></svg></div>
+          <h3>المعلم الرقمي التفاعلي أونلاين</h3>
+          <p>بتحدد المرحلة والمواد والميزات، وبتبدأ جلسة صوتية تفاعلية فورًا من المتصفح.</p>
+          <ul class="checks">
+            <li>محادثة صوتية بالإنجليزية مع دعم عربي</li>
+            <li>لوحة المحرك تُظهر قراراته لحظة بلحظة</li>
+            <li>ملف إتقان + تقرير ولي الأمر + ورقة تدريب للطباعة</li>
+          </ul>
+          <a class="btn btn-primary" href="#online">ابدأ التجربة <svg><use href="#i-arrow"/></svg></a>
+        </article>
+        <article class="choose-card">
+          <div class="cc-top"><span class="tag">طلب مسبق · المرحلة 2</span><svg class="cc-ico"><use href="#i-box"/></svg></div>
+          <h3>روبوت DTA المكتبي</h3>
+          <p>بتصمم الروبوت (اللون، الوحدات الاختيارية، المرحلة والمواد) وبتسجّل طلب اهتمام مسبق.</p>
+          <ul class="checks">
+            <li>30 × 22 × 20 سم · حواف دائرية وآمنة للأطفال</li>
+            <li>ميكروفون وسماعة، زر كتم فعلي، وجه رقمي بسيط</li>
+            <li>ملف الطالب من الأونلاين بينتقل للروبوت</li>
+          </ul>
+          <a class="btn btn-ghost" href="#robot">صمّم روبوتك <svg><use href="#i-arrow"/></svg></a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- تطابق الميزات -->
+  <section class="band band-alt" id="parity">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="kicker">نفس القدرات في المرحلتين</span>
+        <h2>كل ميزة بالروبوت… شغّالة أصلًا أونلاين</h2>
+        <p>اضغط على أي ميزة لتشوف كيف بتتنفذ بكل نسخة.</p>
+      </div>
+      <div class="parity" id="parity-list"></div>
+    </div>
+  </section>
+
+  <!-- تسلسل الجلسة -->
+  <section class="band" id="flow">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="kicker">آلية التشغيل</span>
+        <h2>شو بصير بالجلسة الواحدة؟</h2>
+        <p>سبع مراحل بيمشي عليها المحرك — بتقدر تشوفها شغّالة فعليًا في لوحة المحرك داخل المعلم الأونلاين.</p>
+      </div>
+      <div class="flow">
+        <ol class="flow-steps" id="flowSteps"></ol>
+        <div class="flow-detail" id="flowDetail"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- رحلة KG-12 -->
+  <section class="band band-alt" id="journey">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="kicker">القيمة طويلة الأمد</span>
+        <h2>ملف تعلّم واحد يرافق الطالب من KG إلى Grade 12</h2>
+        <p>بدل ما يبدأ الدعم من الصفر كل سنة، بيبدأ الروبوت كل عام من نقطة معرفة حقيقية — وملكية الملف للأسرة.</p>
+      </div>
+      <div class="journey">
+        <div class="journey-track" id="journeyTrack" role="tablist"></div>
+        <div class="journey-panel" id="journeyPanel"></div>
+      </div>
+      <h3 class="sub-h">كيف ينتقل الملف من صف لصف؟</h3>
+      <div class="transition" id="transition"></div>
+    </div>
+  </section>
+
+  <!-- الخصوصية -->
+  <section class="band" id="privacy">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="kicker">الحوكمة والخصوصية</span>
+        <h2>حماية الأطفال شرط تصميم، مش إضافة لاحقة</h2>
+      </div>
+      <div class="cards-3" id="privacyCards"></div>
+    </div>
+  </section>
+
+  <!-- خطة التنفيذ -->
+  <section class="band band-alt" id="roadmap">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="kicker">خطة التنفيذ المرحلية</span>
+        <h2>نبدأ أونلاين، ونبني الروبوت على نتائج مثبتة</h2>
+        <p>كل مرحلة إلها شرط انتقال واضح — ما في انتقال قبل ما تنجح المرحلة اللي قبلها.</p>
+      </div>
+      <div class="roadmap-legend">
+        <span><i class="lg lg-online"></i> مسار الأونلاين</span>
+        <span><i class="lg lg-robot"></i> مسار الروبوت</span>
+        <span><i class="lg lg-both"></i> مشترك</span>
+      </div>
+      <div class="roadmap" id="roadmapList"></div>
+    </div>
+  </section>
+
+  <!-- للمموّلين -->
+  <section class="band funders" id="funders">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="kicker">للمموّلين</span>
+        <h2>ليش نبدأ بالمعلم الرقمي الأونلاين؟</h2>
+      </div>
+      <div class="why-grid">
+        <div class="why"><b>1</b><h3>كلفة أقل ومخاطرة أقل</h3><p>نثبت القيمة التعليمية بدون كلفة تصنيع، ونأجل قرار العتاد لحين وجود بيانات.</p></div>
+        <div class="why"><b>2</b><h3>نفس المحرك للروبوت</h3><p>كل ما يُبنى أونلاين (المحرك، المحتوى، ملف الطالب، التقارير) ينتقل كما هو للروبوت.</p></div>
+        <div class="why"><b>3</b><h3>بيانات لاتخاذ القرار</h3><p>دقة التعرف على كلام الأطفال، نسبة المهمات المنجزة، رضا الأهل والمعلمين — بموافقة.</p></div>
+        <div class="why"><b>4</b><h3>طلب حقيقي قبل التصنيع</h3><p>قائمة الطلب المسبق على الروبوت بتقيس الطلب الفعلي قبل الاستثمار بالعتاد.</p></div>
+      </div>
+
+      <div class="fund-split">
+        <div class="fund-box">
+          <h3>شو بيفتح التمويل؟</h3>
+          <ul class="fund-list">
+            <li><svg><use href="#i-book"/></svg><div><b>تراخيص المحتوى وخريطة الأهداف</b><span>وحدة محددة من منهج دولي لطلاب Grade 3–6</span></div></li>
+            <li><svg><use href="#i-cpu"/></svg><div><b>المحرك التعليمي ونماذج الصوت</b><span>تعرّف على كلام الأطفال، إجابات مقيدة بالمحتوى المرخص</span></div></li>
+            <li><svg><use href="#i-users"/></svg><div><b>تجربة محدودة بموافقة الأهل</b><span>قياس قبلي/بعدي ومراجعة معلمين</span></div></li>
+            <li><svg><use href="#i-box"/></svg><div><b>النموذج المادي الأولي للروبوت</b><span>تصميم هندسي وسلامة كهربائية وتوافق</span></div></li>
+            <li><svg><use href="#i-shield"/></svg><div><b>المراجعة القانونية والخصوصية</b><span>قانون حماية البيانات الشخصية رقم 24 لسنة 2023 وحماية الملكية الفكرية</span></div></li>
+          </ul>
+        </div>
+        <div class="fund-box honest">
+          <h3>مؤشرات نقيسها بالتجربة</h3>
+          <ul class="kpi-list">
+            <li>نسبة الجلسات المربوطة بهدف تعلّم موثق</li>
+            <li>اختبار قصير قبل الشرح وبعده</li>
+            <li>نسبة المهمات المنجزة بعد التلميحات دون تدخل بشري</li>
+            <li>مدة الشاشة أثناء الجلسة مقارنة بطريقة بديلة</li>
+            <li>دقة التعرف على الكلام ونسبة الحوار المكتمل</li>
+            <li>اتساق خريطة الإتقان مع تقييم المعلم</li>
+          </ul>
+          <p class="note">بأمانة: هذه أهداف مستهدفة تُختبر، وليست نتائج مثبتة. لا نذكر نسب تحسن أو وفورات مالية قبل التجربة.</p>
+        </div>
+      </div>
+      <div class="cta-band">
+        <div>
+          <h3>جرّبوا التجربة بأنفسكم</h3>
+          <p>افتح المعلم الرقمي، اختار Grade 5، واسأل: <span class="en">"How do I add fractions?"</span></p>
+        </div>
+        <a class="btn btn-primary btn-lg" href="#online"><svg><use href="#i-mic"/></svg> ابدأ الجلسة</a>
+      </div>
+    </div>
+  </section>
+</section>
+
+<!-- ======================= المعلم الرقمي أونلاين ======================= -->
+<section class="view" data-view="online" hidden>
+  <div class="wrap app-wrap">
+    <div class="crumbs"><a href="#home">الرئيسية</a> / <span>المعلم الرقمي أونلاين</span> <span class="tag tag-live">المرحلة 1</span></div>
+
+    <!-- الإعداد -->
+    <div id="setup" class="setup">
+      <div class="setup-head">
+        <div>
+          <h1>جهّز مساعدك الرقمي</h1>
+          <p>نفس المواصفات اللي بتختارها هون هي اللي رح تتحمّل على الروبوت لما يوصلك.</p>
+        </div>
+        <div class="steps-ind"><span class="on">1 المواصفات</span><span>2 الجلسة</span></div>
+      </div>
+      <form id="setupForm" class="setup-form" novalidate>
+        <fieldset class="card">
+          <legend>الطالب</legend>
+          <label class="field"><span>اسم الطالب (بالإنجليزي)</span><input id="fName" type="text" value="Sara" maxlength="20" autocomplete="off"></label>
+          <div class="field"><span>المرحلة</span><div class="seg" id="fStage"></div></div>
+          <label class="field"><span>الصف</span><select id="fGrade"></select></label>
+          <p class="stage-note" id="stageNote"></p>
+        </fieldset>
+        <fieldset class="card">
+          <legend>المواد</legend>
+          <div class="chips-select" id="fSubjects"></div>
+          <p class="hint-text">البداية بالمناهج الدولية بالإنجليزية، والمناهج العربية بمرحلة التوسّع.</p>
+          <legend class="legend-2">الميزات</legend>
+          <div class="feature-toggles" id="fFeatures"></div>
+        </fieldset>
+        <fieldset class="card consent-card">
+          <legend>موافقة ولي الأمر</legend>
+          <label class="check"><input type="checkbox" id="fConsent"> <span>أوافق كوليّ أمر على بدء الجلسة واستخدام الميكروفون. لا يتم حفظ أي تسجيل صوتي، ويمكنني تصدير الملف أو حذفه في أي وقت.</span></label>
+          <label class="check"><input type="checkbox" id="fTransparency" checked disabled> <span>تم تعريف الطالب أنه يتحدث مع نظام آلي وليس إنسانًا.</span></label>
+          <div class="setup-actions">
+            <button type="submit" class="btn btn-primary btn-lg" id="startBtn"><svg><use href="#i-mic"/></svg> ابدأ الجلسة</button>
+            <span class="form-err" id="formErr" role="alert"></span>
+          </div>
+          <p class="hint-text" id="voiceSupport"></p>
+        </fieldset>
+      </form>
+    </div>
+
+    <!-- الجلسة -->
+    <div id="session" class="session" hidden>
+      <div class="session-bar">
+        <div class="sb-left">
+          <b id="sbName"></b><span id="sbMeta"></span>
+        </div>
+        <div class="sb-right">
+          <span class="timer" id="timer" title="مدة الجلسة / الحد المقترح للمرحلة">00:00</span>
+          <button class="icon-btn" id="speakerBtn" aria-label="الصوت"><svg><use href="#i-speaker"/></svg></button>
+          <button class="icon-btn" id="screenBtn" aria-label="وضع تقليل الشاشة" title="وضع تقليل الشاشة: إخفاء النص"><svg><use href="#i-eye"/></svg></button>
+          <button class="btn btn-ghost btn-sm" id="endBtn">إنهاء</button>
+        </div>
+      </div>
+
+      <div class="session-grid">
+        <!-- الروبوت -->
+        <div class="stage-col">
+          <div class="robot-stage">
+            <div class="rec-ind" id="recInd"><i></i><span>جاهز</span></div>
+            <div class="robot-face" id="robotFace" data-face="idle"></div>
+            <div class="caption" id="caption"></div>
+            <div class="mic-row">
+              <button class="mic-btn" id="micBtn" aria-label="اضغط وتكلم"><svg><use href="#i-mic"/></svg></button>
+              <div class="mic-side">
+                <button class="lang-toggle" id="micLang" title="لغة الميكروفون">EN</button>
+                <button class="icon-btn mute" id="muteBtn" aria-label="كتم الميكروفون" title="كتم الميكروفون"><svg><use href="#i-mic-off"/></svg></button>
+              </div>
+            </div>
+            <p class="mic-help" id="micHelp">اضغط على الميكروفون وتكلّم بالإنجليزي، أو اكتب تحت.</p>
+          </div>
+          <div class="chips" id="chips"></div>
+          <div class="quick" id="quick">
+            <span class="quick-l">ردود سريعة للعرض:</span>
+            <button data-q="I don't understand">I don't understand</button>
+            <button data-q="Just tell me the answer">Just tell me the answer</button>
+            <button data-q="ما فهمت">ما فهمت</button>
+          </div>
+          <form class="text-input" id="textForm">
+            <input id="textIn" type="text" placeholder="اكتب إجابتك بالإنجليزي… مثال: 3/4" autocomplete="off" dir="auto">
+            <button class="icon-btn send" aria-label="إرسال"><svg><use href="#i-send"/></svg></button>
+          </form>
+          <div class="transcript" id="transcript" aria-live="polite"></div>
+        </div>
+
+        <!-- لوحة المحرك -->
+        <aside class="engine-col">
+          <div class="panel">
+            <div class="panel-h"><svg><use href="#i-cpu"/></svg> لوحة المحرك التعليمي <span class="live-dot"></span></div>
+            <div class="objective" id="objective"><span class="muted">لم يُربط هدف بعد — اختر موضوعًا أو اسأل سؤالًا.</span></div>
+            <div class="decision" id="decision"></div>
+            <div class="meters">
+              <div class="meter">
+                <div class="meter-h"><span>الدعم العربي</span><b id="langLbl">لا شيء</b></div>
+                <div class="bar"><i id="langBar"></i></div>
+                <small>يرتفع عند التعثر، ويتراجع مع كل إجابة صحيحة بالإنجليزية</small>
+              </div>
+              <div class="meter">
+                <div class="meter-h"><span>سُلّم التلميحات</span><b id="hintLbl">—</b></div>
+                <div class="ladder" id="ladder"></div>
+                <small>لا تُكشف الإجابة قبل محاولة الطالب</small>
+              </div>
+            </div>
+            <details class="log" open><summary>سجل القرارات</summary><ol id="log"></ol></details>
+          </div>
+          <div class="panel">
+            <div class="panel-h"><svg><use href="#i-chart"/></svg> خريطة الإتقان <small class="muted">ملف ينتقل مع الطالب</small></div>
+            <div class="mastery" id="mastery"></div>
+            <div class="legend">
+              <span><i class="st st-new"></i>لم يُدرس</span><span><i class="st st-learning"></i>قيد التعلم</span>
+              <span><i class="st st-mastered"></i>متقن</span><span><i class="st st-review"></i>يحتاج مراجعة</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- أدوات -->
+      <div class="tools">
+        <div class="tabs" role="tablist" id="toolTabs">
+          <button role="tab" data-tab="report" aria-selected="true"><svg><use href="#i-users"/></svg> تقرير ولي الأمر</button>
+          <button role="tab" data-tab="worksheet"><svg><use href="#i-print"/></svg> ورقة تدريب</button>
+          <button role="tab" data-tab="homework"><svg><use href="#i-camera"/></svg> قراءة واجب</button>
+          <button role="tab" data-tab="schedule"><svg><use href="#i-bell"/></svg> الجدول والتنبيهات</button>
+          <button role="tab" data-tab="privacy"><svg><use href="#i-shield"/></svg> الخصوصية</button>
+        </div>
+        <div class="tab-body" id="tabBody"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= الروبوت ======================= -->
+<section class="view" data-view="robot" hidden>
+  <div class="wrap app-wrap">
+    <div class="crumbs"><a href="#home">الرئيسية</a> / <span>روبوت DTA المكتبي</span> <span class="tag">المرحلة 2 · طلب مسبق</span></div>
+    <div class="robot-page">
+      <div class="rp-visual">
+        <div class="rp-stage">
+          <div class="rp-robot" id="rpRobot" data-face="happy"></div>
+          <div class="dims">
+            <span class="dim dim-h">الارتفاع 30 سم</span>
+            <span class="dim dim-w">العرض 22 سم</span>
+            <span class="dim dim-d">العمق 20 سم · 1.5–2 كغ</span>
+          </div>
+        </div>
+        <div class="face-demo" id="faceDemo">
+          <span>تعبيرات الوجه:</span>
+          <button data-f="listening">استماع</button><button data-f="thinking">تفكير</button><button data-f="happy">تشجيع</button><button data-f="speaking">كلام</button>
+        </div>
+        <details class="concept">
+          <summary>التصور البصري الأصلي (Conceptual Design)</summary>
+          <div class="hotspots" id="hotspots">
+            <img src="assets/robot-concept.jpg" alt="التصور البصري الأولي لروبوت DTA" loading="lazy">
+          </div>
+          <img class="board" src="assets/robot-board.jpg" alt="لوحة العرض التصورية: الأبعاد والمناظر والمكونات" loading="lazy">
+          <p class="hint-text">تصور أولي غير هندسي — الأبعاد استرشادية وتخضع للتصميم الهندسي.</p>
+        </details>
+      </div>
+
+      <div class="rp-config">
+        <h1>صمّم روبوتك</h1>
+        <p class="lead-sm">نفس المحرك ونفس الملف اللي جربته أونلاين — بجسم مكتبي يعتمد على الصوت أولًا ويقلل الشاشات.</p>
+
+        <div class="cfg-block">
+          <h3>1. اللون المميز</h3>
+          <div class="swatches" id="swatches"></div>
+        </div>
+        <div class="cfg-block">
+          <h3>2. المرحلة والمواد</h3>
+          <div class="seg" id="rStage"></div>
+          <div class="chips-select" id="rSubjects"></div>
+          <button class="link-btn" id="syncOnline" type="button">↺ استخدم نفس إعدادات المعلم الأونلاين</button>
+        </div>
+        <div class="cfg-block">
+          <h3>3. المكونات</h3>
+          <div class="modules" id="modules"></div>
+        </div>
+        <div class="cfg-block">
+          <h3>4. ما ينتقل من الأونلاين للروبوت</h3>
+          <div class="carry" id="carry"></div>
+        </div>
+
+        <form class="cfg-block order" id="orderForm" novalidate>
+          <h3>5. سجّل طلبك المسبق</h3>
+          <div class="grid-2">
+            <label class="field"><span>الاسم</span><input id="oName" required autocomplete="name"></label>
+            <label class="field"><span>البريد الإلكتروني</span><input id="oEmail" type="email" required autocomplete="email" dir="ltr"></label>
+            <label class="field"><span>رقم الهاتف</span><input id="oPhone" type="tel" dir="ltr" autocomplete="tel"></label>
+            <label class="field"><span>نوع الجهة</span>
+              <select id="oType"><option>أسرة</option><option>مدرسة</option><option>مركز تعليمي</option><option>جهة داعمة / مموّل</option></select></label>
+            <label class="field"><span>عدد الأجهزة</span><input id="oQty" type="number" min="1" max="500" value="1"></label>
+          </div>
+          <div class="summary" id="orderSummary"></div>
+          <button class="btn btn-primary btn-lg" type="submit"><svg><use href="#i-box"/></svg> تسجيل الطلب المسبق</button>
+          <span class="form-err" id="orderErr" role="alert"></span>
+          <p class="hint-text">طلب اهتمام فقط — لا يوجد دفع. السعر يُحدَّد بعد دراسة الكلفة والجدوى. بيانات هذا النموذج التجريبي تُحفظ على هذا الجهاز فقط.</p>
+        </form>
+        <div class="order-done" id="orderDone" hidden></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap foot">
+    <div>
+      <b>مساعد المعلم الرقمي — DTA</b>
+      <p>مشروع ابتكاري — تصور أولي. صاحبة المشروع: منى أحمد إسماعيل المصري. شراكة مقترحة تُستكمل بياناتها رسميًا.</p>
+    </div>
+    <p class="disc">نموذج عرض تفاعلي: المحادثة تعمل بمحرك سيناريوهات تجريبي داخل المتصفح لعرض منطق المنتج. النسخة الفعلية تستخدم نماذج كلام ولغة مقيّدة بالمحتوى المرخص، بمراجعة تربوية. الروبوت لا يحل محل المعلم.</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status"></div>
+<div id="printArea" class="print-area"></div>
+
+<script src="js/data.js"></script>
+<script src="js/face.js"></script>
+<script src="js/voice.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
+
