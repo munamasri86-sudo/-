@@ -7,7 +7,7 @@
 <meta name="description" content="مساعد المعلم الرقمي (Digital Teacher Assistant): منظومة تعليمية صوتية تفاعلية — المرحلة الأولى معلم رقمي أونلاين، والمرحلة الثانية روبوت مكتبي بنفس المحرك.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -343,51 +343,64 @@
     </div>
 
     <!-- الجلسة -->
-    <div id="session" class="session" hidden>
+    <div id="session" class="session kid-mode" hidden>
       <div class="session-bar">
         <div class="sb-left">
-          <b id="sbName"></b><span id="sbMeta"></span>
+          <span class="avatar" id="sbAvatar">🙂</span>
+          <div class="sb-who"><b id="sbName"></b><span id="sbMeta"></span></div>
+        </div>
+        <div class="kid-progress">
+          <span class="stars" id="stars" title="النجوم">⭐ <b>0</b></span>
+          <div class="dots" id="lessonDots" aria-label="تقدم الدرس"></div>
         </div>
         <div class="sb-right">
           <div class="lang-switch" id="explainLang" role="group" aria-label="لغة الشرح">
             <span>الشرح:</span><button type="button" data-l="ar">عربي</button><button type="button" data-l="en">English</button>
           </div>
           <span class="timer" id="timer" title="مدة الجلسة / الحد المقترح للمرحلة">00:00</span>
-          <button class="icon-btn" id="speakerBtn" aria-label="الصوت"><svg><use href="#i-speaker"/></svg></button>
-          <button class="icon-btn" id="screenBtn" aria-label="وضع تقليل الشاشة" title="وضع تقليل الشاشة: إخفاء النص"><svg><use href="#i-eye"/></svg></button>
+          <button class="icon-btn" id="speakerBtn" aria-label="الصوت" title="الصوت"><svg><use href="#i-speaker"/></svg></button>
+          <button class="icon-btn" id="screenBtn" aria-label="وضع تقليل الشاشة" title="وضع الصوت فقط"><svg><use href="#i-eye"/></svg></button>
+          <button class="btn btn-ghost btn-sm view-btn" id="viewBtn" type="button" title="لوحة المحرك وتقارير الأهل"><svg><use href="#i-cpu"/></svg> <span>عرض المحرك</span></button>
           <button class="btn btn-ghost btn-sm" id="endBtn">إنهاء</button>
         </div>
       </div>
 
       <div class="session-grid">
-        <!-- الروبوت -->
+        <!-- مساحة الطالب -->
         <div class="stage-col">
-          <div class="robot-stage">
-            <div class="rec-ind" id="recInd"><i></i><span>جاهز</span></div>
-            <div class="robot-face" id="robotFace" data-face="idle"></div>
-            <div class="caption" id="caption"></div>
-            <div class="mic-row">
-              <button class="mic-btn" id="micBtn" aria-label="اضغط وتكلم"><svg><use href="#i-mic"/></svg></button>
-              <div class="mic-side">
-                <button class="lang-toggle" id="micLang" title="لغة الميكروفون">EN</button>
-                <button class="icon-btn mute" id="muteBtn" aria-label="كتم الميكروفون" title="كتم الميكروفون"><svg><use href="#i-mic-off"/></svg></button>
+          <div class="kid-stage">
+            <div class="kid-top">
+              <div class="robot-mini">
+                <div class="robot-face" id="robotFace" data-face="idle"></div>
+                <div class="rec-ind" id="recInd"><i></i><span>جاهز</span></div>
               </div>
+              <div class="bubble" id="caption" aria-live="polite"></div>
             </div>
-            <p class="mic-help" id="micHelp">اضغط على الميكروفون واحكي، أو اكتب تحت.</p>
+            <div class="visual-board" id="visual"></div>
+            <div class="choices" id="choices"></div>
+            <div class="chips" id="chips"></div>
+            <div class="answer-row">
+              <div class="mic-group">
+                <button class="mic-btn" id="micBtn" aria-label="اضغط واحكي"><svg><use href="#i-mic"/></svg></button>
+                <div class="mic-side">
+                  <button class="lang-toggle" id="micLang" title="لغة الميكروفون">ع</button>
+                  <button class="icon-btn mute" id="muteBtn" aria-label="كتم الميكروفون" title="كتم الميكروفون"><svg><use href="#i-mic-off"/></svg></button>
+                </div>
+              </div>
+              <form class="text-input" id="textForm">
+                <input id="textIn" type="text" placeholder="اكتب جوابك هون…" autocomplete="off" dir="auto">
+                <button class="icon-btn send" aria-label="إرسال"><svg><use href="#i-send"/></svg></button>
+              </form>
+            </div>
+            <p class="mic-help" id="micHelp">اختار جواب من البطاقات، أو احكي، أو اكتب.</p>
+            <div class="help-row" id="quick">
+              <button data-q="ما فهمت">🤔 ما فهمت</button>
+              <button data-q="اعطيني الجواب">🙋 اعطيني الجواب</button>
+              <button data-q="I don't understand">🤔 I don't understand</button>
+              <button data-q="Just tell me the answer">🙋 Just tell me the answer</button>
+            </div>
           </div>
-          <div class="chips" id="chips"></div>
-          <div class="quick" id="quick">
-            <span class="quick-l">ردود سريعة للعرض:</span>
-            <button data-q="I don't understand">I don't understand</button>
-            <button data-q="Just tell me the answer">Just tell me the answer</button>
-            <button data-q="ما فهمت">ما فهمت</button>
-            <button data-q="اعطيني الجواب">اعطيني الجواب</button>
-          </div>
-          <form class="text-input" id="textForm">
-            <input id="textIn" type="text" placeholder="اكتب جوابك… مثال: 3/4" autocomplete="off" dir="auto">
-            <button class="icon-btn send" aria-label="إرسال"><svg><use href="#i-send"/></svg></button>
-          </form>
-          <div class="transcript" id="transcript" aria-live="polite"></div>
+          <details class="convo"><summary>💬 المحادثة كاملة</summary><div class="transcript" id="transcript"></div></details>
         </div>
 
         <!-- لوحة المحرك -->
@@ -524,6 +537,7 @@
 <div id="printArea" class="print-area"></div>
 
 <script src="js/data.js"></script>
+<script src="js/visuals.js"></script>
 <script src="js/face.js"></script>
 <script src="js/voice.js"></script>
 <script src="js/engine.js"></script>

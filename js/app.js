@@ -231,9 +231,12 @@ const Session = {
     $('#sbName').textContent = cfg.name;
     $('#sbMeta').textContent = ` · ${cfg.grade} · ${st.role}`;
     $('#quick').hidden = false;
+    $('#sbAvatar').textContent = cfg.gender === 'm' ? '👦' : '👧';
+    $('#visual').innerHTML = ''; $('#choices').innerHTML = '';
     this.breakShown = false;
     this.engine = new Engine(cfg, this.ui);
     this.syncLang();
+    this.ui.reward(0, this.engine.p.stars || 0);
     this.limit = st.sessionMin * 60;
     clearInterval(this.timerId);
     this.timerId = setInterval(() => this.tick(), 1000);
@@ -250,7 +253,9 @@ const Session = {
     this.micLang = l === 'ar' ? 'ar-JO' : 'en-US';
     $('#micLang').textContent = l === 'ar' ? 'ع' : 'EN';
     $('#micHelp').dir = l === 'ar' ? 'rtl' : 'ltr';
-    $('#micHelp').textContent = l === 'ar' ? 'اضغط على الميكروفون واحكي، أو اكتب جوابك تحت.' : 'Press the mic and speak in English, or type below.';
+    $('#micHelp').textContent = l === 'ar' ? 'اختار جواب من البطاقات، أو اضغط الميكروفون واحكي، أو اكتب.' : 'Tap an answer card, press the mic and speak, or type.';
+    $$('#quick button').forEach(b => b.hidden = /[a-z]/i.test(b.dataset.q) ? l === 'ar' : l === 'en');
+    $('#textIn').placeholder = l === 'ar' ? 'اكتب جوابك هون…' : 'Type your answer here…';
   },
 
   tick() {
@@ -327,7 +332,28 @@ const Session = {
     },
     face(state) { setFace($('#robotFace'), state); },
     chips(list) {
-      $('#chips').innerHTML = (list || []).map(c => `<button data-v="${esc(c.value)}">${esc(c.label)}</button>`).join('');
+      $('#chips').innerHTML = (list || []).map(c => `<button class="lesson-card" data-v="${esc(c.value)}"><span class="lc-ico">${c.icon || '📘'}</span><b>${esc(c.label)}</b><small>${esc(c.sub || '')}</small></button>`).join('');
+    },
+    visual(spec, lang) {
+      const v = $('#visual');
+      v.innerHTML = renderVis(spec, lang);
+      v.classList.remove('pop'); void v.offsetWidth; v.classList.add('pop');
+    },
+    choices(list) {
+      $('#choices').innerHTML = (list || []).map(c => `<button class="choice" data-v="${esc(c.value)}" data-l="${esc(c.label)}">
+        ${c.frac ? pieSVG(+c.frac.split('/')[0], +c.frac.split('/')[1], 56) : c.e ? `<span class="ch-e">${c.e}</span>` : ''}
+        <span class="ch-t" dir="auto">${esc(c.label)}</span></button>`).join('');
+    },
+    reward(n, total) {
+      $('#stars b').textContent = total;
+      if (!n) return;
+      $('#stars').classList.remove('bump'); void $('#stars').offsetWidth; $('#stars').classList.add('bump');
+      const burst = document.createElement('div'); burst.className = 'burst';
+      burst.innerHTML = Array.from({ length: 10 }, (_, i) => `<span style="--x:${Math.round(Math.cos(i * .63) * 120)}px;--y:${Math.round(Math.sin(i * .63) * 90)}px">${i % 3 ? '⭐' : '✨'}</span>`).join('');
+      $('#visual').appendChild(burst); setTimeout(() => burst.remove(), 1100);
+    },
+    progress(done, total) {
+      $('#lessonDots').innerHTML = Array.from({ length: total }, (_, i) => `<i class="${i < done ? 'on' : i === done ? 'now' : ''}"></i>`).join('');
     },
     objective(lesson, obj) {
       if (!obj) return;
@@ -339,7 +365,7 @@ const Session = {
       $('#hintLbl').textContent = total ? `${n} / ${total}` : '—';
       $('#ladder').innerHTML = Array.from({ length: total || 3 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('');
     },
-    awaiting(on) { Session.setRec(Session.muted ? 'muted' : on ? 'waiting' : 'idle'); },
+    awaiting(on) { Session.setRec(Session.muted ? 'muted' : on ? 'waiting' : 'idle'); $('#choices').classList.toggle('locked', !on); },
     refresh() { Session.renderMastery(); Session.renderLang(); if (['report', 'worksheet'].includes(Session.tab)) Session.showTab(Session.tab); },
     lessonDone(l) { toast(`انتهى درس: ${l.titleAr} — تم تحديث ملف الإتقان`); }
   },
@@ -519,6 +545,17 @@ const Session = {
       toast(on ? 'وضع تقليل الشاشة: الصوت فقط — كما في الروبوت' : 'تم إظهار النص');
     };
     $('#endBtn').onclick = () => this.end();
+    $('#viewBtn').onclick = e => {
+      const kid = $('#session').classList.toggle('kid-mode');
+      e.currentTarget.classList.toggle('active', !kid);
+      $('span', e.currentTarget).textContent = kid ? 'عرض المحرك' : 'عرض الطالب';
+      toast(kid ? 'عرض الطالب: صور وبطاقات وبس' : 'عرض المحرك: قرارات المحرك وتقارير الأهل (للمموّل)');
+    };
+    $('#choices').addEventListener('click', e => {
+      const b = e.target.closest('button.choice'); if (!b || !this.engine || $('#choices').classList.contains('locked')) return;
+      Voice.stop(); b.classList.add('picked');
+      this.engine.input('@pick:' + b.dataset.v + '|' + b.dataset.l);
+    });
     $('#explainLang').addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b || !this.engine) return;
       Voice.stop();

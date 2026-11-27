@@ -88,6 +88,21 @@ class Engine {
     return s;
   }
 
+  /* -------- لوح الصور وبطاقات الإجابة -------- */
+  showVis(spec) { if (spec) { this.vis = spec; this.ui.visual(spec, this.lang); } }
+  showChoices(raw) {
+    this.rawChoices = raw || [];
+    this.ui.choices(this.rawChoices.map(c => typeof c === 'string'
+      ? { value: c, label: c, frac: /^\d+\/\d+$/.test(c) ? c : null }
+      : { value: c.v, label: this.t(c), e: c.e }));
+  }
+  progress() {
+    if (!this.lesson) return this.ui.progress(0, 0);
+    const qs = this.lesson.script.map((st, i) => (st.ask || st.chat) ? i : -1).filter(i => i >= 0);
+    this.ui.progress(qs.filter(i => i < this.i).length, qs.length);
+  }
+  reward(n) { this.p.stars = (this.p.stars || 0) + n; this.save(); this.ui.reward(n, this.p.stars); }
+
   /* -------- الدروس المتاحة حسب المرحلة والمواد -------- */
   availableLessons() {
     const all = this.stage.lessons.map(id => LESSONS[id]);
@@ -114,7 +129,8 @@ class Engine {
   }
 
   offerLessons() {
-    this.ui.chips(this.availableLessons().map(l => ({ label: `${l.titleAr} · ${l.subject}`, value: `@lesson:${l.id}` })), 'lessons');
+    this.ui.chips(this.availableLessons().map(l => ({ label: l.titleAr, sub: l.subject, icon: LESSON_ICON[l.id] || '📘', value: `@lesson:${l.id}` })), 'lessons');
+    this.showVis({ t: 'welcome' }); this.showChoices([]); this.ui.progress(0, 0);
     this.ui.face('idle');
   }
 
@@ -129,6 +145,8 @@ class Engine {
     if (lang === this.lang) return;
     this.lang = lang; this.cfg.lang = lang;
     if (lang === 'ar') this.support = 0;
+    if (this.vis) this.ui.visual(this.vis, lang);
+    if (this.rawChoices) this.showChoices(this.rawChoices);
     this.ui.decision('تغيير لغة الشرح', lang === 'ar' ? 'الطالب اختار الشرح بالعربي (لهجة أردنية) — المصطلحات الإنجليزية بتضل موجودة' : 'الطالب اختار الشرح بالإنجليزي — الدعم العربي بيظهر بس عند التعثر');
     this.ui.refresh();
     if (this.busy) return;
@@ -148,6 +166,14 @@ class Engine {
     if (this.busy) { this.queued = text; return; }
     this.busy = true;
     try {
+      if (text.startsWith('@pick:')) {
+        const [val, label] = text.slice(6).split('|');
+        this.ui.studentSay(label || val);
+        const step = this.lesson && this.lesson.script[this.i];
+        if (step && step.ask && this.q) await this.handleAnswer(step.ask, val, true);
+        else if (step && step.chat && this.q) await this.handleChat(step.chat, val, true);
+        return;
+      }
       if (text.startsWith('@lesson:')) {
         const l = LESSONS[text.slice(8)];
         this.ui.studentSay(this.lang === 'ar' ? l.titleAr : l.title);
@@ -196,9 +222,12 @@ class Engine {
     this.i++;
     const step = this.lesson.script[this.i];
     if (!step) return;
+    this.progress();
+    if (step.vis) this.showVis(step.vis);
     if (step.say) { this.ui.face('speaking'); await this.say(step.say); return this.next(); }
     if (step.explain) {
       const e = step.explain;
+      this.showVis(e.vis); this.showChoices([]);
       this.ui.objective(this.lesson, this.lesson.objectives.find(o => o.id === e.obj));
       this.ui.decision('تدريس تفاعلي: شرح', this.lang === 'ar' ? 'شرح بالعامية بجمل قصيرة + مثال من الحياة' : 'جمل قصيرة بإنجليزي بسيط + مثال من الحياة');
       await this.say(e, { kind: 'explain' });
@@ -214,6 +243,7 @@ class Engine {
       this.ui.objective(this.lesson, this.lesson.objectives.find(o => o.id === a.obj));
       this.ui.decision(a.diagnostic ? 'سؤال تشخيصي' : 'تحقق: سؤال متدرج', `الهدف ${a.obj}`);
       this.ui.hintLevel(0, a.hints.length);
+      this.showVis(a.vis); this.showChoices(a.choices);
       this.ui.face('speaking');
       await this.say(a.q, { kind: 'question' });
       this.ui.face('listening');
@@ -224,16 +254,17 @@ class Engine {
       this.q = { c: step.chat, phase: 'answer' };
       this.ui.objective(this.lesson, this.lesson.objectives.find(o => o.id === step.chat.obj));
       this.ui.decision('ممارسة المحادثة', 'سؤال مفتوح بالإنجليزي — تغذية راجعة لطيفة مناسبة للعمر');
+      this.showVis(step.chat.vis); this.showChoices(step.chat.choices);
       this.ui.face('speaking');
       await this.say(step.chat.q, { kind: 'question' });
       this.ui.face('listening'); this.ui.awaiting(true);
       return;
     }
-    if (step.end) { await this.endLesson(step.end); }
+    if (step.end) { this.showChoices([]); this.ui.progress(1, 1); await this.endLesson(step.end); }
   }
 
   /* -------- تقييم الإجابة: سُلّم التلميحات + التحول اللغوي -------- */
-  async handleAnswer(a, text) {
+  async handleAnswer(a, text, picked) {
     this.ui.awaiting(false);
     this.ui.face('thinking');
     await wait(450);
@@ -267,6 +298,8 @@ class Engine {
         this.logLang(`إجابة صحيحة بالإنجليزية → تقليل الدعم العربي إلى ${this.support}`);
       }
       this.ui.decision('تحقق: إجابة صحيحة', first ? 'من أول محاولة — مؤشر إتقان إيجابي' : 'بعد تلميح — تحسّن، يحتاج تثبيت');
+      this.showChoices([]);
+      this.reward(first ? 2 : 1);
       await this.say(first ? PHRASES.praiseFirst : PHRASES.praiseAfter);
       this.q = null; this.ui.hintLevel(0, 0);
       return this.next();
@@ -293,6 +326,7 @@ class Engine {
   async giveHint(a, afterWrong) {
     const q = this.q;
     if (q.hint >= a.hints.length) return this.fallback(a, 'hintsDone');
+    if (a.hints[q.hint].vis) this.showVis(a.hints[q.hint].vis);
     const h = this.t(a.hints[q.hint]);
     q.hint++;
     this.p.stats.hints++;
@@ -324,13 +358,14 @@ class Engine {
     }
     q.retry = true; q.wrong = 0; q.hint = 0;
     this.ui.hintLevel(0, a.hints.length);
+    this.showVis(a.retry.vis || a.vis); this.showChoices(a.retry.choices);
     this.ui.decision(this.lang === 'en' ? 'العودة للإنجليزية' : 'تمرين جديد', 'سؤال جديد مشابه — مش نفس السؤال حتى ما ينحفظ الجواب');
     await this.say(a.retry.q, { kind: 'question' });
     this.ui.face('listening'); this.ui.awaiting(true);
   }
 
   /* -------- المحادثة الإنجليزية: تصحيح لطيف بإعادة الصياغة -------- */
-  async handleChat(c, text) {
+  async handleChat(c, text, picked) {
     this.ui.awaiting(false);
     this.ui.face('thinking');
     await wait(400);
@@ -339,6 +374,7 @@ class Engine {
     if (q.phase === 'repeat') {
       this.recordMastery(c.obj, words >= 3 ? 0.6 : 0.3);
       this.ui.face('happy');
+      this.reward(1); this.showChoices([]);
       await this.say(words >= 3 ? PHRASES.repeatGood : PHRASES.repeatShort);
       this.q = null; return this.next();
     }
@@ -348,6 +384,7 @@ class Engine {
       this.recordMastery(c.obj, 0.3);
       this.p.errors.push({ obj: c.obj, type: 'لغوي: ' + fix.note, at: Date.now() });
       this.ui.decision('تصحيح لطيف (Recast)', fix.note);
+      this.showChoices([{ v: fix.model, en: fix.model, ar: fix.model, e: '🔁' }]);
       this.ui.face('speaking');
       await this.say(PHRASES.recast, { kind: 'hint' }, { p: fix.praise, m: fix.model });
       this.ui.face('listening'); this.ui.awaiting(true);
@@ -356,6 +393,7 @@ class Engine {
     this.recordMastery(c.obj, 1);
     this.ui.face('happy');
     this.ui.decision('تحقق: جملة سليمة', `${words} كلمات — مؤشر طلاقة إيجابي`);
+    this.showChoices([]); this.reward(2);
     await this.say(PHRASES.chatGood);
     this.q = null; return this.next();
   }
